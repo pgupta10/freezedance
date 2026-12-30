@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Freeze Dance</title>
+<style>
+body{margin:0;background:#ffd166;color:#14202b;font:20px system-ui,sans-serif;text-align:center;transition:background .2s}
+body.f{background:#8ecae6}
+main{min-height:100vh;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:12px;box-sizing:border-box}
+[hidden]{display:none}#pic{font-size:min(20vw,18vh);line-height:1.1}#say{font-size:min(8vw,12vh);font-weight:800}
+button,select,label{font:inherit;margin:4px}button,select{padding:10px 22px}
+</style><main><h1>Freeze Dance</h1><div><div id="pic">🕺💃</div><div id="say">Ready?</div></div>
+<div><textarea id="yt" rows="4" style="width:min(640px,92vw);font:16px system-ui" placeholder="Paste YouTube song links, one per line"></textarea><div id="count"></div><div id="box" hidden><div id="player"></div></div></div>
+<div><button id="go">Start music</button><button id="now">Freeze now (Space)</button><button id="stop">Stop game</button><button id="full">Full screen</button>
+<p><label>Tune <select id="tune"><option value="0">Bouncy</option><option value="1">Jungle hop</option><option value="2">Space zoom</option></select></label>
+<label>or your own songs <input type="file" id="file" accept="audio/*" multiple></label></p></div></main>
+<script>
+const $=i=>document.getElementById(i),song=new Audio();
+const T=[{bpm:128,w:'triangle',m:[72,76,79,76,81,79,76,0,74,77,81,77,79,76,72,0],b:[48,48,53,55]},
+{bpm:112,w:'square',m:[69,0,72,74,76,0,74,72,69,72,0,76,79,76,74,0],b:[45,45,50,52]},
+{bpm:144,w:'sawtooth',m:[67,71,74,79,0,74,79,83,81,0,78,74,76,79,74,0],b:[43,47,48,50]}];
+const M=[['🐧','a penguin'],['🤖','a robot'],['🐒','a monkey'],['🦩','a flamingo'],['🐘','an elephant'],['🐸','a frog'],['🦖','a dinosaur'],['🐔','a chicken'],['🐙','an octopus'],['🧟','a sleepy zombie']];
+let ac,step=0,next=0,loop=0,timer=0,files=[],on=false;
+function note(n,t,len,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);
+g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+function schedule(){const s=T[$('tune').value],d=30/s.bpm;while(next<ac.currentTime+.2){const i=step%16;
+if(s.m[i])note(s.m[i],next,d*.9,s.w,.12);if(i%2==0)note(s.b[i>>2],next,d*1.5,'sine',.3);if(i%4==2)note(100,next,.05,'square',.05);next+=d;step++}}
+let ids=[],at=0,player,ready=false;
+function readList(){const v=$('yt').value;ids=[...v.matchAll(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/g)].map(x=>x[1]);
+$('count').textContent=v.trim()?ids.length+' YouTube songs added':'';try{localStorage.setItem('songs',v)}catch(e){}}
+function skip(){at=(at+1)%ids.length;player.loadVideoById(ids[at]);if(!on)setTimeout(()=>{if(!on)player.pauseVideo()},300)}
+function setup(){if(player||!ids.length||!window.YT||!YT.Player)return;$('box').hidden=false;
+player=new YT.Player('player',{width:356,height:200,videoId:ids[at],playerVars:{playsinline:1},events:{
+onReady:()=>{ready=true;if(on)player.playVideo()},onStateChange:e=>{if(e.data===0)skip()},onError:()=>{$('count').textContent='One video cannot be played here, skipping';if(ids.length>1)skip()}}})}
+window.onYouTubeIframeAPIReady=()=>{if(on)setup()};
+$('yt').oninput=()=>{halt();readList();at=0;if(ready&&ids.length)player.cueVideoById(ids[0])};
+try{$('yt').value=localStorage.getItem('songs')||''}catch(e){}
+function music(){if(ids.length){if(ready)player.playVideo();else setup()}else if(files.length){if(!song.src||song.ended)song.src=files[Math.random()*files.length|0];song.play().catch(()=>{})}
+else{next=ac.currentTime+.05;loop=setInterval(schedule,50)}}
+function quiet(){clearInterval(loop);song.pause();if(ready)player.pauseVideo()}
+function dance(){clearTimeout(timer);on=true;const [p,n]=M[Math.random()*M.length|0];document.body.className='';$('pic').textContent=p;$('say').textContent='Dance like '+n+'!';
+music();timer=setTimeout(freeze,7000+Math.random()*13000)}
+function freeze(){if(!on)return;clearTimeout(timer);on=false;quiet();document.body.className='f';$('pic').textContent='🥶';$('say').textContent='FREEZE!';timer=setTimeout(dance,6000)}
+function halt(){clearTimeout(timer);on=false;quiet();document.body.className='';$('pic').textContent='👏';$('say').textContent='Great dancing!'}
+$('go').onclick=()=>{ac=ac||new AudioContext();ac.resume();quiet();dance()};$('now').onclick=freeze;$('stop').onclick=halt;
+$('file').onchange=e=>{halt();files=[...e.target.files].map(f=>URL.createObjectURL(f));song.removeAttribute('src')};
+song.onended=()=>{if(on){song.removeAttribute('src');music()}};
+onkeydown=e=>{if(e.code=='Space'){e.preventDefault();document.activeElement.blur();freeze()}};
+$('full').onclick=()=>{if(!document.fullscreenEnabled){$('say').textContent='Press F11';return}document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+readList();
+</script><script src="https://www.youtube.com/iframe_api"></script></html>
