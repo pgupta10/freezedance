@@ -3,7 +3,7 @@
 body{margin:0;background:#ffd166;color:#14202b;font:20px system-ui,sans-serif;text-align:center;transition:background .2s}
 body.f{background:#8ecae6}
 main{min-height:100vh;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:12px;box-sizing:border-box}
-[hidden]{display:none}#pic{font-size:min(20vw,18vh);line-height:1.1}#say{font-size:min(8vw,12vh);font-weight:800}
+[hidden]{display:none}#pic{font-size:min(20vw,18vh);line-height:1.1}#say{font-size:min(6vw,8vh);font-weight:800}
 button,select,label{font:inherit;margin:4px}button,select{padding:10px 22px}
 </style><main><h1>Freeze Dance</h1><div><div id="pic">🕺💃</div><div id="say">Ready?</div></div>
 <div><textarea id="yt" rows="4" style="width:min(640px,92vw);font:16px system-ui" placeholder="Paste YouTube song links, one per line"></textarea><div id="count"></div><div id="box" hidden><div id="player"></div></div></div>
@@ -15,7 +15,8 @@ const $=i=>document.getElementById(i),song=new Audio();
 const T=[{bpm:128,w:'triangle',m:[72,76,79,76,81,79,76,0,74,77,81,77,79,76,72,0],b:[48,48,53,55]},
 {bpm:112,w:'square',m:[69,0,72,74,76,0,74,72,69,72,0,76,79,76,74,0],b:[45,45,50,52]},
 {bpm:144,w:'sawtooth',m:[67,71,74,79,0,74,79,83,81,0,78,74,76,79,74,0],b:[43,47,48,50]}];
-const M=[['🐧','a penguin'],['🤖','a robot'],['🐒','a monkey'],['🦩','a flamingo'],['🐘','an elephant'],['🐸','a frog'],['🦖','a dinosaur'],['🐔','a chicken'],['🐙','an octopus'],['🧟','a sleepy zombie']];
+const M=[["🐧", "Dance like a penguin!"], ["🤖", "Dance like a robot!"], ["🐒", "Dance like a monkey!"], ["🦩", "Dance like a flamingo!"], ["🐘", "Dance like an elephant!"], ["🐸", "Dance like a frog!"], ["🦖", "Dance like a dinosaur!"], ["🐔", "Dance like a chicken!"], ["🐙", "Dance like an octopus!"], ["🧟", "Dance like a sleepy zombie!"], ["🦚", "Dance like a peacock!"], ["🦋", "Dance like a butterfly!"], ["🎂", "Copy and dance like the birthday girl!"], ["👨‍👩‍👧‍👧", "Whole family dances together!"], ["👶", "Copy the youngest dancer!"], ["🧓", "Copy the oldest dancer!"], ["🪔", "Do a traditional Indian step!"], ["🥁", "Bhangra shoulders!"], ["🙏", "Garba claps in a circle!"], ["👩", "Everyone copy Mum!"], ["👨", "Everyone copy Dad!"], ["👭", "Sisters lead, grown-ups copy!"], ["🤝", "Hold hands and dance in a circle!"], ["🪞", "Find a partner and be their mirror!"], ["🐢", "Dance in super slow motion!"], ["⚡", "Dance super fast!"], ["🤏", "Dance as tiny as you can!"], ["🦒", "Dance as tall as you can!"], ["🙌", "Only your arms can dance!"], ["🦶", "Only your feet can dance!"], ["🔄", "Twirl like a spinning top!"], ["🚂", "Make a dancing train!"], ["👑", "Dance like a king or queen!"], ["😂", "Do your silliest dance ever!"], ["🕶️", "Show your coolest hero pose moves!"], ["🎤", "Pretend to be a pop star!"], ["🌟", "Birthday girl invents a new step!"]];
+let deck=[];
 let ac,step=0,next=0,loop=0,timer=0,files=[],on=false;
 function note(n,t,len,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);
 g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
@@ -34,7 +35,7 @@ try{$('yt').value=localStorage.getItem('songs')||''}catch(e){}
 function music(){if(ids.length){if(ready)player.playVideo();else setup()}else if(files.length){if(!song.src||song.ended)song.src=files[Math.random()*files.length|0];song.play().catch(()=>{})}
 else{next=ac.currentTime+.05;loop=setInterval(schedule,50)}}
 function quiet(){clearInterval(loop);song.pause();if(ready)player.pauseVideo()}
-function dance(){clearTimeout(timer);on=true;const [p,n]=M[Math.random()*M.length|0];document.body.className='';$('pic').textContent=p;$('say').textContent='Dance like '+n+'!';
+function dance(){clearTimeout(timer);on=true;if(!deck.length)deck=[...M].sort(()=>Math.random()-.5);const [p,n]=deck.pop();document.body.className='';$('pic').textContent=p;$('say').textContent=n;
 music();timer=setTimeout(freeze,7000+Math.random()*13000)}
 function freeze(){if(!on)return;clearTimeout(timer);on=false;quiet();document.body.className='f';$('pic').textContent='🥶';$('say').textContent='FREEZE!';timer=setTimeout(dance,6000)}
 function halt(){clearTimeout(timer);on=false;quiet();document.body.className='';$('pic').textContent='👏';$('say').textContent='Great dancing!'}
